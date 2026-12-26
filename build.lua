@@ -2,7 +2,10 @@ local build = require("lde-build")
 
 --- hood's opengl backend compiles GLSL itself, so it takes the source text,
 --- while vulkan takes SPIR-V.
-local isOpengl = build:env("BACKEND") == "opengl"
+-- lde before 0.12 has no build:env, and later ones have no os.
+local backend
+if build.env then backend = build:env("BACKEND") else backend = os.getenv("BACKEND") end
+local isOpengl = backend == "opengl"
 
 local escapes = {
 	[34] = '\\"',
