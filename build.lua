@@ -1,10 +1,8 @@
 local build = require("lde-build")
 
-local sep = string.sub(package.config, 1, 1)
-
 --- hood's opengl backend compiles GLSL itself, so it takes the source text,
 --- while vulkan takes SPIR-V.
-local isOpengl = os.getenv("BACKEND") == "opengl"
+local isOpengl = build:env("BACKEND") == "opengl"
 
 local escapes = {
 	[34] = '\\"',
@@ -37,7 +35,7 @@ end
 ---@param stage "vert" | "frag"
 local function embedShader(name, stage)
 	local file = name .. "." .. stage
-	local glslPath = "shaders" .. sep .. file .. ".glsl"
+	local glslPath = "shaders/" .. file .. ".glsl"
 	local sourcePath = glslPath
 
 	if not isOpengl then
@@ -50,7 +48,7 @@ local function embedShader(name, stage)
 		build:delete(sourcePath)
 	end
 
-	build:write("shaders" .. sep .. name .. sep .. stage .. ".lua", 'return "' .. toLuaLiteral(source) .. '"')
+	build:write("shaders/" .. name .. "/" .. stage .. ".lua", 'return "' .. toLuaLiteral(source) .. '"')
 end
 
 embedShader("main", "vert")
